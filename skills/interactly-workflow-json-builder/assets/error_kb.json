@@ -56,18 +56,18 @@
   ],
   "symptom": "The agent says 'One moment' / 'I'm checking' and then waits; the edge fires only after the caller speaks again.",
   "cause": "An agent turn that produces speech ends its turn before the conditional edge fires.",
-  "fix": "Fetch data BEFORE the agent speaks: router -> fetch tool_node (direct edge) -> agent. The agent then starts every turn with its data and only uses edges for writes or hand-offs.",
+  "fix": "Fetch data BEFORE the agent speaks: previous node -> fetch tool_node (direct edge) -> agent. The agent then starts its turn with the data and uses edges only for writes or transitions.",
   "where": "Live chat transcript; Logs per turn."
  },
  {
   "id": "E-EMPTY-ID",
   "patterns": [
-   "/patients//",
-   "//(appointments|invoices|labs)",
+   "/[a-z]+//[a-z]+",
    "\\{\\{[a-z_]+\\}\\}.*(empty|not replaced|literal)",
-   "placeholder.*(literal|not (replaced|resolved))"
+   "placeholder.*(literal|not (replaced|resolved))",
+   "//(items|orders|users|records)"
   ],
-  "symptom": "URL or body arrives with an empty value (for example /patients//appointments) or a literal {{name}}.",
+  "symptom": "URL or body arrives with an empty value (for example /orders//items) or a literal {{name}}.",
   "cause": "{{name}} only reads global variables and run inputs. Values created at run time (edge args, tool result mappings) are read with [[name]].",
   "fix": "Use [[name]] for anything an edge args_schema or a tool result mapping produced. Keep {{name}} for global variables (keys, base URLs).",
   "where": "The tool node's endpoint/body; the target system's access log."
@@ -82,30 +82,6 @@
   "cause": "Placeholders were placed in tool_arguments of an external_api tool node (observed failure).",
   "fix": "Leave tool_arguments empty and put [[var]] directly in api_endpoint, api_headers or api_body.",
   "where": "Logs > Tools."
- },
- {
-  "id": "E-WRONG-DATE",
-  "patterns": [
-   "no slots",
-   "no availability",
-   "wrong (date|year)",
-   "today is"
-  ],
-  "symptom": "The agent reports no availability or quotes the wrong date/weekday.",
-  "cause": "The prompt states a different 'today' or timezone than the data system uses (for example a synthetic data clock).",
-  "fix": "Put the system's real 'now', timezone and UTC offset into a shared prompt block, and tell the agent how to convert times. Use {{date}}/{{now}} reserved variables only if the data follows real time.",
-  "where": "Agent prompt; the data API's clock."
- },
- {
-  "id": "E-UTC-DISPLAY",
-  "patterns": [
-   "utc.*(eastern|local)",
-   "(5:30|7:00) ?pm"
-  ],
-  "symptom": "Times read back to the caller are off by the timezone offset.",
-  "cause": "Tool results are UTC; only one agent was told to convert.",
-  "fix": "Add the same conversion rule to a shared prompt block (default_prompt_prefix or a COMMON string) used by every agent that speaks times.",
-  "where": "Agent prompts."
  },
  {
   "id": "E-IMPORT-REJECTED",
@@ -144,30 +120,6 @@
   "where": "Start node type."
  },
  {
-  "id": "E-AGENT-DOES-NOT-HAND-BACK",
-  "patterns": [
-   "(did not|doesn't|does not) hand back",
-   "not.*(route|transfer).*router",
-   "never (leaves|transfers)"
-  ],
-  "symptom": "A specialist keeps answering things outside its job instead of returning to the router.",
-  "cause": "Conditional edges are model tool calls; the prompt never told the agent when to use them.",
-  "fix": "Name the edge clearly (e.g. 'Agent -> Router'), write an explicit condition, and add 'If the caller asks for something that is not your job, trigger the transfer edge back to the Router.' to the agent prompt.",
-  "where": "Agent prompt and edge description."
- },
- {
-  "id": "E-AMBIGUOUS-PICK",
-  "patterns": [
-   "which one",
-   "asked.*which.*(appointment|item)",
-   "two (appointments|items)"
-  ],
-  "symptom": "The agent asks 'which one?' when the caller's words clearly identify an item.",
-  "cause": "The prompt offers no matching rule and the tool result has several similar items.",
-  "fix": "Tell the agent how to disambiguate (most recent, soonest upcoming, matching wording) and to ask only when two items still match.",
-  "where": "Agent prompt."
- },
- {
   "id": "E-DIRECT-CYCLE",
   "patterns": [
    "aborted_looping_risk",
@@ -178,19 +130,6 @@
   "cause": "Nodes connected by direct edges form a cycle that needs no caller turn.",
   "fix": "Route the cycle through a node that waits for the caller, or use a conditional edge with a real condition.",
   "where": "Edges between the nodes named in the run log."
- },
- {
-  "id": "E-RATE-LOCK",
-  "patterns": [
-   "\\b423\\b",
-   "locked out",
-   "too many (attempts|requests)",
-   "\\b429\\b"
-  ],
-  "symptom": "Target API answers 423/429 after repeated tests.",
-  "cause": "Rate limit or lockout on the API side (for example after several failed identity checks).",
-  "fix": "Wait or restart the target service, reduce retries (max_retries on LLM/tool nodes), and avoid re-running failure tests in loops.",
-  "where": "Target system logs."
  },
  {
   "id": "E-MODEL-NOT-FOUND",
@@ -260,5 +199,28 @@
   "cause": "Live traffic runs the ACTIVE version. Edits to another version do not affect it.",
   "fix": "Create a new version, test it (Run Workflow or Simulation), then Mark as Active.",
   "where": "Versions panel."
+ },
+ {
+  "id": "E-EDGE-UNUSED-BY-PROMPT",
+  "patterns": [
+   "(never|not) (uses?|calls?|takes) (the )?edge",
+   "agent ignores edge"
+  ],
+  "symptom": "An agent never takes a transition you built.",
+  "cause": "Conditional edges are model tool calls; the prompt never told the agent when to use them.",
+  "fix": "Give the edge a clear name, a full-sentence condition, and mention it by name in the node prompt ('When X, trigger \"Edge name\"').",
+  "where": "Node prompt; edge name and condition."
+ },
+ {
+  "id": "E-TIME-ZONE",
+  "patterns": [
+   "wrong (date|year|time)",
+   "time ?zone",
+   "off by .* hours?"
+  ],
+  "symptom": "Dates or times spoken to the user are wrong or shifted.",
+  "cause": "The prompt does not state today's date, timezone or the format that tool results use.",
+  "fix": "Add the current date source, timezone and conversion rule to a shared prompt block (workflow prompt_prefix) used by every agent that speaks times.",
+  "where": "Agent prompts."
  }
 ]

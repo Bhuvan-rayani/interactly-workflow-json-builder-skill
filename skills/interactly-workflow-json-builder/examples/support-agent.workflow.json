@@ -1,0 +1,472 @@
+{
+ "export_format": "v2",
+ "active_version_number": 0,
+ "exported_at": "2026-01-01T00:00:00",
+ "warnings": [],
+ "redactions": [],
+ "secrets_included": false,
+ "source_workflow_name": "Support Agent (example)",
+ "versions": [
+  {
+   "version_number": 0,
+   "version_name": "Initial Version",
+   "workflow_config": {
+    "workflow_config": {
+     "logical_id": "workflow_163dce01-f7d0-5a89-a42d-15d9ada5e698",
+     "name": "Support Agent (example)",
+     "description": "Greets the caller, answers order questions using an order lookup, then says goodbye.",
+     "category": "User Created",
+     "workflow_type": "standard",
+     "attachable_llm_config_id": null,
+     "llms_config": {
+      "logical_id": "llm_d4ca29ba-dbd1-5ba3-a776-91ede5246f5d",
+      "named_llm_config_id": null,
+      "named_llm_config_name": null,
+      "provider": "openai",
+      "streaming": false,
+      "max_retries": 3,
+      "max_parse_retries": 3,
+      "max_tokens": null,
+      "temperature": null,
+      "request_timeout_ms": null,
+      "seed": null,
+      "model_kwargs": {},
+      "api_key": null,
+      "do_not_split_sentences": false,
+      "truncated_max_recent_messages": null,
+      "model": "gpt-6-luna",
+      "type": "openai_llm",
+      "base_url": null,
+      "organization": null,
+      "reasoning_effort": "low"
+     },
+     "main_response_config": null,
+     "backchannel_response_config": null,
+     "default_prompt_prefix": null,
+     "default_prompt_suffix": null,
+     "ignore_content_received_during_llm_tool_call_specification": false,
+     "tools_config": null,
+     "tool_interruption_policy": null,
+     "mcp_servers": null,
+     "global_condition_evaluation_method": "tool_call",
+     "nodes": [],
+     "edges": [],
+     "evaluation_config": null,
+     "guardrail_strikes_config": null,
+     "interface": null,
+     "miscellaneous": {},
+     "access_config": {
+      "access_level": null,
+      "access_list": null
+     }
+    },
+    "node_configs": [
+     {
+      "logical_id": "node_3638b3da-2c1b-5f7e-892d-115870ffe0df",
+      "name": "Greeting",
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "primary_category": "System",
+      "secondary_category": "LLM",
+      "is_start": true,
+      "is_guardrail_node": false,
+      "global_node_config": {
+       "is_global": false,
+       "condition": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       },
+       "global_condition_edge_evaluation_method": "workflow_default",
+       "reverse_conditional_edge": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       }
+      },
+      "self_loop_config": {
+       "enabled": false,
+       "max_retries": null,
+       "expiry_time": null,
+       "time_between_retries": 0
+      },
+      "on_failure": "route",
+      "type": "say_static",
+      "static_messages_config": {
+       "static_messages": [
+        "Hello, thanks for calling Acme Support. How can I help?"
+       ],
+       "static_messages_selection_mode": "random",
+       "word_for_word": true
+      }
+     },
+     {
+      "logical_id": "node_b7a1e77e-2113-5130-998b-2fe36286095c",
+      "name": "Support assistant",
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "primary_category": "System",
+      "secondary_category": "LLM",
+      "is_start": false,
+      "is_guardrail_node": false,
+      "global_node_config": {
+       "is_global": false,
+       "condition": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       },
+       "global_condition_edge_evaluation_method": "workflow_default",
+       "reverse_conditional_edge": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       }
+      },
+      "self_loop_config": {
+       "enabled": false,
+       "max_retries": null,
+       "expiry_time": null,
+       "time_between_retries": 0
+      },
+      "on_failure": "route",
+      "main_response_config": {
+       "prompt": "You are a support assistant for Acme.\nWhen the caller asks about an order and gives an order number, trigger 'Look up order'.\nORDER RESULT: [[order_result]]\nIf that value is still in double square brackets there is no result yet; never invent order details.\nAnswer using only the result above, in one or two short spoken sentences, then ask 'Anything else?'.\nWhen the caller is finished, trigger 'Finish call'."
+      },
+      "attachable_llm_config_id": null,
+      "llms_config": {
+       "logical_id": "llm_f27ef778-3021-5558-9cda-aa927591cc29",
+       "named_llm_config_id": null,
+       "named_llm_config_name": null,
+       "provider": "openai",
+       "streaming": false,
+       "max_retries": 3,
+       "max_parse_retries": 3,
+       "max_tokens": null,
+       "temperature": null,
+       "request_timeout_ms": null,
+       "seed": null,
+       "model_kwargs": {},
+       "api_key": null,
+       "do_not_split_sentences": false,
+       "truncated_max_recent_messages": null,
+       "model": "gpt-6-luna",
+       "type": "openai_llm",
+       "base_url": null,
+       "organization": null,
+       "reasoning_effort": "low"
+      },
+      "tools_config": null,
+      "ignore_global_tools": false,
+      "excluded_global_tools": [],
+      "self_loop": true,
+      "wait_for_user_message": true,
+      "max_consecutive_tool_calls": 1,
+      "default_error_message": "I am sorry, there seems to be an issue. Could you please repeat?",
+      "use_mcp_tools": false,
+      "ignore_default_prompt_prefix": false,
+      "ignore_default_prompt_suffix": false,
+      "ignore_content_received_during_llm_tool_call_specification": false,
+      "tool_interruption_policy": null,
+      "realtime_overrides": {
+       "reasoning_effort": null,
+       "voice": null,
+       "preamble_mode": null,
+       "transcription_keywords": [],
+       "turn_detection": null,
+       "stt_keyterms_variable": null,
+       "hold_for_caller": false,
+       "hold_for_caller_ms": null
+      },
+      "type": "say_llm",
+      "structured_output_schema": null,
+      "backchannel_response_config": {
+       "prompt": null
+      }
+     },
+     {
+      "logical_id": "node_1b059078-5cf9-50ec-b0e1-fb19b995ae77",
+      "name": "Fetch order",
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "primary_category": "System",
+      "secondary_category": "Tool",
+      "is_start": false,
+      "is_guardrail_node": false,
+      "global_node_config": {
+       "is_global": false,
+       "condition": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       },
+       "global_condition_edge_evaluation_method": "workflow_default",
+       "reverse_conditional_edge": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       }
+      },
+      "self_loop_config": {
+       "enabled": false,
+       "max_retries": null,
+       "expiry_time": null,
+       "time_between_retries": 0
+      },
+      "on_failure": "route",
+      "type": "tool_node",
+      "tool_config": {
+       "logical_id": "tool_faa3e454-b34c-5ea2-9b93-20bdee273249",
+       "tool_id": null,
+       "name": "get_order",
+       "description": "Fetch an order by its number.",
+       "category": null,
+       "side_effect": null,
+       "signature": null,
+       "args_schema": null,
+       "static_messages_config": null,
+       "wait_messages_config": null,
+       "result_runtime_variable_name": "order_result",
+       "ignore_content_received_during_llm_tool_call_specification": false,
+       "timeout_seconds": null,
+       "interruption_policy": null,
+       "variable_arguments": [],
+       "result_variable_mappings": [],
+       "expand_result_into_runtime_variables": false,
+       "type": "external_api",
+       "api_endpoint": "{{api_base_url}}/orders/[[order_id]]",
+       "api_method": "GET",
+       "api_headers": {
+        "Authorization": "Bearer {{api_key}}"
+       },
+       "api_body": null,
+       "integration_auth": null,
+       "result_as_media": false
+      },
+      "tool_arguments": {},
+      "result_runtime_variable_name": "order_result",
+      "preserve_argument_types": false,
+      "realtime_overrides": {
+       "reasoning_effort": null,
+       "voice": null,
+       "preamble_mode": null,
+       "transcription_keywords": [],
+       "turn_detection": null,
+       "stt_keyterms_variable": null,
+       "hold_for_caller": false,
+       "hold_for_caller_ms": null
+      }
+     },
+     {
+      "logical_id": "node_960a43bd-732e-5a60-9fa9-feded53d774a",
+      "name": "Goodbye",
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "primary_category": "System",
+      "secondary_category": "LLM",
+      "is_start": false,
+      "is_guardrail_node": false,
+      "global_node_config": {
+       "is_global": false,
+       "condition": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       },
+       "global_condition_edge_evaluation_method": "workflow_default",
+       "reverse_conditional_edge": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       }
+      },
+      "self_loop_config": {
+       "enabled": false,
+       "max_retries": null,
+       "expiry_time": null,
+       "time_between_retries": 0
+      },
+      "on_failure": "route",
+      "type": "say_static",
+      "static_messages_config": {
+       "static_messages": [
+        "Thanks for calling. Goodbye!"
+       ],
+       "static_messages_selection_mode": "random",
+       "word_for_word": true
+      }
+     }
+    ],
+    "edge_configs": [
+     {
+      "logical_id": "edge_6abc90be-c878-5d97-bec8-4727f0cc3423",
+      "name": null,
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_3638b3da-2c1b-5f7e-892d-115870ffe0df",
+      "destination_node_logical_id": "node_b7a1e77e-2113-5130-998b-2fe36286095c",
+      "type": "direct",
+      "companion_thread_config": null
+     },
+     {
+      "logical_id": "edge_076d7c8a-39c1-5cf8-8ec6-0d3575e189f3",
+      "name": "Look up order",
+      "description": "The caller gave an order number and wants information about that order.",
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_b7a1e77e-2113-5130-998b-2fe36286095c",
+      "destination_node_logical_id": "node_1b059078-5cf9-50ec-b0e1-fb19b995ae77",
+      "type": "conditional",
+      "condition": {
+       "condition_freeform": "The caller gave an order number and wants information about that order.",
+       "condition_expression": null,
+       "args_schema": {
+        "type": "object",
+        "properties": {
+         "order_id": {
+          "type": "string",
+          "description": "The order number the caller gave"
+         }
+        },
+        "required": [
+         "order_id"
+        ]
+       },
+       "static_messages_config": {
+        "static_messages": [],
+        "static_messages_selection_mode": "random",
+        "word_for_word": true
+       },
+       "dynamic_messages_config": {
+        "dynamic_message_prompt": null
+       }
+      },
+      "evaluate_while_waiting_config": null
+     },
+     {
+      "logical_id": "edge_81ee07d4-fa63-5ef3-a81f-98cf2f432dd1",
+      "name": null,
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_1b059078-5cf9-50ec-b0e1-fb19b995ae77",
+      "destination_node_logical_id": "node_b7a1e77e-2113-5130-998b-2fe36286095c",
+      "type": "direct",
+      "companion_thread_config": null
+     },
+     {
+      "logical_id": "edge_3db8dd3b-1646-5c57-8b50-2f48aa927d0c",
+      "name": "Finish call",
+      "description": "The caller says they need nothing else.",
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_b7a1e77e-2113-5130-998b-2fe36286095c",
+      "destination_node_logical_id": "node_960a43bd-732e-5a60-9fa9-feded53d774a",
+      "type": "conditional",
+      "condition": {
+       "condition_freeform": "The caller says they need nothing else.",
+       "condition_expression": null,
+       "args_schema": null,
+       "static_messages_config": {
+        "static_messages": [],
+        "static_messages_selection_mode": "random",
+        "word_for_word": true
+       },
+       "dynamic_messages_config": {
+        "dynamic_message_prompt": null
+       }
+      },
+      "evaluate_while_waiting_config": null
+     }
+    ],
+    "dynamic_variables": {},
+    "runtime_variables": {}
+   }
+  }
+ ]
+}

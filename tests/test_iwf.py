@@ -13,7 +13,7 @@ def run(*a):
 
 def test_example_builds_and_validates(tmp_path):
     out = tmp_path / "w.json"
-    r = run("build", str(SK / "examples" / "clinic-router.spec.json"), "-o", str(out), "--mermaid", str(tmp_path / "d.md"))
+    r = run("build", str(SK / "examples" / "support-agent.spec.json"), "-o", str(out), "--mermaid", str(tmp_path / "d.md"))
     assert r.returncode == 0, r.stdout + r.stderr
     b = json.loads(out.read_text())
     assert b["export_format"] == "v2"
@@ -22,10 +22,10 @@ def test_example_builds_and_validates(tmp_path):
 
 
 def test_validator_catches_problems(tmp_path):
-    b = json.loads((SK / "examples" / "clinic-router.workflow.json").read_text())
+    b = json.loads((SK / "examples" / "support-agent.workflow.json").read_text())
     c = b["versions"][0]["workflow_config"]
     c["node_configs"][2]["tool_config"]["description"] = ""
-    c["node_configs"][4]["type"] = "say_fancy"
+    c["node_configs"][3]["type"] = "say_fancy"
     c["edge_configs"][0]["destination_node_logical_id"] = "node_missing"
     p = tmp_path / "bad.json"
     p.write_text(json.dumps(b))

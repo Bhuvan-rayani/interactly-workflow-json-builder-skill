@@ -1,6 +1,6 @@
 ---
 name: interactly-workflow-json-builder
-description: Build, validate and debug Interactly (interactly.ai) Builder Studio workflows as importable v2 bundle JSON. Use when the user wants an Interactly voice/chat agent workflow, router plus specialist agents, tool/API nodes, edges, prompts, or pastes an Interactly import/run error.
+description: Build, validate and debug Interactly (interactly.ai) Builder Studio workflows as importable v2 bundle JSON. Use when the user wants an Interactly voice/chat agent workflow, multi-agent flows, tool/API nodes, edges, prompts, or pastes an Interactly import/run error.
 ---
 
 # Interactly workflow builder
@@ -9,9 +9,9 @@ Produces a JSON file the user imports in Builder Studio (Create workflow > Impor
 
 ## Flow
 
-1. **Ask only what is missing**, as multiple-choice with an "other / anything is fine" option. Typical: goal and channel (voice/chat), agents and what each does, which LLM (default `openai` / `gpt-6-luna` low reasoning; or any in `assets/schema_catalog.json` > llm_configs), external APIs (base URL, auth via a Secret global variable), global variable names, verification before routing, fallback when nothing fits (callback).
+1. **Ask only what is missing**, as multiple-choice with an "other / anything is fine" option. Typical: goal and channel (voice/chat), the steps or agents and what each does, which LLM (any provider/model listed in `references/llm-models.md`; offer a sensible default and accept "anything is fine"), external APIs (base URL, auth via a Secret global variable), global variable names, and what should happen when a request cannot be handled.
 2. **Offer a diagram** (mermaid) with each agent's job. If declined, go straight to JSON.
-3. **Write a spec** (see `examples/clinic-router.spec.json`), then:
+3. **Write a spec** (see `examples/support-agent.spec.json`), then:
    - `python scripts/iwf.py build spec.json -o workflow.json --mermaid diagram.md`
    - `python scripts/iwf.py validate workflow.json --globals a,b --channel voice`
    Fix every ERROR before delivering; explain remaining warnings and where runtime errors are likely.
@@ -22,14 +22,14 @@ Other commands: `diagram`, `summarize`. Rebuild the catalog with `scripts/refres
 ## Core rules (all learned from real runs)
 
 - Exactly one `is_start` node. Start with a `say_static` greeting (a `say_llm` start waits for the caller's first message).
-- `{{x}}` = global variable / run input. `[[x]]` = runtime variable (edge `args_schema`, tool result mappings, `result_runtime_variable_name`). Mixing them gives empty ids like `/patients//appointments`.
+- `{{x}}` = global variable / run input. `[[x]]` = runtime variable (edge `args_schema`, tool result mappings, `result_runtime_variable_name`). Mixing them gives empty ids like `/orders//items`.
 - Secrets are masked (`********`, HTTP 401) when an LLM node calls a tool itself. Put authenticated calls in `tool_node`s; the agent triggers them through a conditional edge.
 - Inline tools need `name` and `description`. Leave `tool_arguments` empty; put `[[var]]` in the URL/body.
 - Conditional edge = an LLM tool call. Give each a unique name, a full-sentence condition and `args_schema` (`{type: object, properties, required}`); say in the agent prompt when to use it. Prefer `condition_freeform`; `condition_expression` grammar is undocumented (unverified).
-- Agents that speak and fire an edge in the same turn stall. Fetch first: router > fetch tool_node (direct edge) > agent, and show results in the prompt (`TOOL RESULTS: [[var]]`).
+- An agent that speaks and fires an edge in the same turn can stall. Fetch first: node -> fetch tool_node (direct edge) -> agent, and show results in the prompt (`RESULT: [[var]]`).
 - Never tell an agent to "say nothing" (error: "LLM response did not yield any AIMessage segments").
-- Specialists need an explicit hand-back-to-router edge and a prompt line for it; the router needs a fallback ("a staff member will call you back").
-- State today's date, timezone and UTC conversion in a shared prompt block; tell agents how to pick among similar items.
+- Name every conditional edge, write a full-sentence condition, and mention the edge by name in the prompt of the node it leaves. Give the agent a fallback for "nothing fits".
+- State today's date and timezone in a shared prompt block when the agent speaks times.
 - Direct-edge-only cycles loop (`aborted_looping_risk`). One main-thread direct edge per node; companion edges run parallel threads.
 - Run "Completed" can hide failed tools: check Logs > Tools.
 - Never put keys or tunnel URLs in JSON. Use Secret global variables.

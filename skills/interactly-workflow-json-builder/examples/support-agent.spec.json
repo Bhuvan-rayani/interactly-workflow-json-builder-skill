@@ -1,0 +1,24 @@
+{
+  "name": "Support Agent (example)",
+  "description": "Greets the caller, answers order questions using an order lookup, then says goodbye.",
+  "channel": "voice",
+  "llm": {"provider": "openai", "model": "gpt-6-luna", "reasoning_effort": "low"},
+  "global_variables": ["api_base_url", "api_key"],
+  "nodes": [
+    {"id": "greet", "type": "say_static", "name": "Greeting", "start": true,
+     "messages": ["Hello, thanks for calling Acme Support. How can I help?"]},
+    {"id": "assistant", "type": "say_llm", "name": "Support assistant", "wait_for_user_message": true, "max_consecutive_tool_calls": 1,
+     "prompt": "You are a support assistant for Acme.\nWhen the caller asks about an order and gives an order number, trigger 'Look up order'.\nORDER RESULT: [[order_result]]\nIf that value is still in double square brackets there is no result yet; never invent order details.\nAnswer using only the result above, in one or two short spoken sentences, then ask 'Anything else?'.\nWhen the caller is finished, trigger 'Finish call'."},
+    {"id": "fetch_order", "type": "tool_node", "name": "Fetch order",
+     "tool": {"name": "get_order", "description": "Fetch an order by its number.", "method": "GET",
+              "url": "{{api_base_url}}/orders/[[order_id]]", "headers": {"Authorization": "Bearer {{api_key}}"}, "result_var": "order_result"}},
+    {"id": "bye", "type": "say_static", "name": "Goodbye", "messages": ["Thanks for calling. Goodbye!"]}
+  ],
+  "edges": [
+    {"from": "greet", "to": "assistant"},
+    {"from": "assistant", "to": "fetch_order", "name": "Look up order", "when": "The caller gave an order number and wants information about that order.",
+     "args": {"order_id": "The order number the caller gave"}},
+    {"from": "fetch_order", "to": "assistant"},
+    {"from": "assistant", "to": "bye", "name": "Finish call", "when": "The caller says they need nothing else."}
+  ]
+}

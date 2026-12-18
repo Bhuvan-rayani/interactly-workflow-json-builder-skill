@@ -18,7 +18,7 @@ Other agents: point the agent at `skills/interactly-workflow-json-builder/SKILL.
 
 ## Use
 
-Ask your agent, for example: "Build an Interactly workflow for a dental front desk with a router and booking, billing and insurance agents." Import the result in Builder Studio: Create workflow > Import > Import Bundle. Save and run in the Builder; activate only when satisfied.
+Ask your agent, for example: "Build an Interactly workflow for a support line that looks up orders and answers questions." Import the result in Builder Studio: Create workflow > Import > Import Bundle. Save and run in the Builder; activate only when satisfied.
 
 ## Command line
 

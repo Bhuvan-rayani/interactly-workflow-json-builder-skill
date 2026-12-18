@@ -335,7 +335,7 @@ def _llm_check(R, cfg, where):
     if cfg.get("temperature") is not None and ltype == "openai_llm" and re.match(r"gpt-(5|6)", str(model or "")):
         R.add("info", "LLM_TEMPERATURE", where, "temperature is set on a reasoning-style GPT model.", "These models may ignore or reject temperature; leave it null unless you tested it.")
     if ltype == "deepseek_llm":
-        R.add("warn", "LLM_DEEPSEEK_ROUTING", where, "Interactly's own notes say DeepSeek calls conditional-edge tools unreliably.", "Do not use it for router or agent nodes that rely on conditional edges.")
+        R.add("warn", "LLM_DEEPSEEK_ROUTING", where, "Interactly's own notes say DeepSeek calls conditional-edge tools unreliably.", "Avoid it for nodes that rely on conditional edges.")
 
 
 def _validate_version(R, v, vp, globals_declared, channel):
@@ -591,7 +591,7 @@ def _validate_version(R, v, vp, globals_declared, channel):
                 if key not in seen_issue:
                     seen_issue.add(key)
                     R.add("error", "GLOBAL_IS_RUNTIME", where, f"{{{{{x}}}}} reads a runtime variable with the global syntax.",
-                          f"Write [[{x}]]. {{{{ }}}} only sees global variables and run inputs (this produced /patients//appointments).")
+                          f"Write [[{x}]]. {{{{ }}}} only sees global variables and run inputs (an unresolved {{x}} gives empty URL segments like /orders//items).")
                 continue
             if gl is not None and base not in gl:
                 key = ("gl", where, base)
