@@ -1,0 +1,264 @@
+[
+ {
+  "id": "E-SECRET-MASK",
+  "patterns": [
+   "\\b401\\b.*(unauthori|token)",
+   "unauthori[sz]ed",
+   "Bearer\\s+\\*{4,}",
+   "\\*{8}"
+  ],
+  "symptom": "An API call made by an agent (LLM node tool) returns 401/403 or the server sees the key as ********.",
+  "cause": "Secret global variables are masked (********) when an LLM node calls a tool by itself. Tool NODES resolve secrets correctly.",
+  "fix": "Make the API call a tool_node. The agent triggers a conditional edge (args_schema carries its values) into the tool node, which returns to the agent via a direct edge. Keep the key as {{secret_variable}} in the tool node header.",
+  "where": "Execution History > run > Logs > Tools (look at the event JSON and the status code); the API's own access log."
+ },
+ {
+  "id": "E-DOCSTRING",
+  "patterns": [
+   "docstring",
+   "Function must have a docstring"
+  ],
+  "symptom": "Tool run fails in ~10 ms with \"Function must have a docstring if description not provided.\"",
+  "cause": "An inline tool (external_api/inline_python) has no description.",
+  "fix": "Set tool_config.description (one clear action sentence) and a snake_case name on every inline tool.",
+  "where": "Logs > Tools > event JSON error_message."
+ },
+ {
+  "id": "E-COMPLETED-BUT-FAILED",
+  "patterns": [
+   "completed but",
+   "status.*completed.*(fail|error)",
+   "tool.*(fail|error).*completed"
+  ],
+  "symptom": "The run shows \"Completed\" / the node is green but nothing happened (no database change, empty answer).",
+  "cause": "Run status does not reflect tool HTTP errors. A tool can fail while the workflow completes.",
+  "fix": "Open Execution History > run > Logs > Tools, read success/error_message and the HTTP status; check the target system's own logs.",
+  "where": "Execution History, Logs > Tools."
+ },
+ {
+  "id": "E-NO-AIMESSAGE",
+  "patterns": [
+   "did not yield any AIMessage",
+   "AIMessage segments"
+  ],
+  "symptom": "Workflow error: \"LLM response did not yield any AIMessage segments\".",
+  "cause": "The model returned no text and no tool call. Usually the prompt says 'say nothing, only trigger the edge'.",
+  "fix": "Remove 'say nothing' instructions. Let the agent say a few words, or route through a tool node first so the next agent starts with data. Also give a fallback for 'no matching route'.",
+  "where": "Run error banner; the agent node's prompt."
+ },
+ {
+  "id": "E-STALL",
+  "patterns": [
+   "stall",
+   "one moment",
+   "checking.*(stop|wait)",
+   "only fires on the next"
+  ],
+  "symptom": "The agent says 'One moment' / 'I'm checking' and then waits; the edge fires only after the caller speaks again.",
+  "cause": "An agent turn that produces speech ends its turn before the conditional edge fires.",
+  "fix": "Fetch data BEFORE the agent speaks: router -> fetch tool_node (direct edge) -> agent. The agent then starts every turn with its data and only uses edges for writes or hand-offs.",
+  "where": "Live chat transcript; Logs per turn."
+ },
+ {
+  "id": "E-EMPTY-ID",
+  "patterns": [
+   "/patients//",
+   "//(appointments|invoices|labs)",
+   "\\{\\{[a-z_]+\\}\\}.*(empty|not replaced|literal)",
+   "placeholder.*(literal|not (replaced|resolved))"
+  ],
+  "symptom": "URL or body arrives with an empty value (for example /patients//appointments) or a literal {{name}}.",
+  "cause": "{{name}} only reads global variables and run inputs. Values created at run time (edge args, tool result mappings) are read with [[name]].",
+  "fix": "Use [[name]] for anything an edge args_schema or a tool result mapping produced. Keep {{name}} for global variables (keys, base URLs).",
+  "where": "The tool node's endpoint/body; the target system's access log."
+ },
+ {
+  "id": "E-TOOL-NODE-ERROR",
+  "patterns": [
+   "tool node error",
+   "tool_arguments"
+  ],
+  "symptom": "Tool node fails with a generic \"tool node error\".",
+  "cause": "Placeholders were placed in tool_arguments of an external_api tool node (observed failure).",
+  "fix": "Leave tool_arguments empty and put [[var]] directly in api_endpoint, api_headers or api_body.",
+  "where": "Logs > Tools."
+ },
+ {
+  "id": "E-WRONG-DATE",
+  "patterns": [
+   "no slots",
+   "no availability",
+   "wrong (date|year)",
+   "today is"
+  ],
+  "symptom": "The agent reports no availability or quotes the wrong date/weekday.",
+  "cause": "The prompt states a different 'today' or timezone than the data system uses (for example a synthetic data clock).",
+  "fix": "Put the system's real 'now', timezone and UTC offset into a shared prompt block, and tell the agent how to convert times. Use {{date}}/{{now}} reserved variables only if the data follows real time.",
+  "where": "Agent prompt; the data API's clock."
+ },
+ {
+  "id": "E-UTC-DISPLAY",
+  "patterns": [
+   "utc.*(eastern|local)",
+   "(5:30|7:00) ?pm"
+  ],
+  "symptom": "Times read back to the caller are off by the timezone offset.",
+  "cause": "Tool results are UTC; only one agent was told to convert.",
+  "fix": "Add the same conversion rule to a shared prompt block (default_prompt_prefix or a COMMON string) used by every agent that speaks times.",
+  "where": "Agent prompts."
+ },
+ {
+  "id": "E-IMPORT-REJECTED",
+  "patterns": [
+   "import.*(fail|error|invalid)",
+   "validation error",
+   "422",
+   "unprocessable"
+  ],
+  "symptom": "Import Bundle fails or says invalid.",
+  "cause": "The JSON does not match the v2 bundle schema (wrong node type string, missing required field, wrong enum, edge pointing to a missing node, invalid JSON).",
+  "fix": "Run `python scripts/iwf.py validate file.json`, fix every ERROR, re-import. If the UI shows a field path, search for it in the file.",
+  "where": "The import dialog message; iwf.py validate."
+ },
+ {
+  "id": "E-START",
+  "patterns": [
+   "no start",
+   "start node",
+   "is_start"
+  ],
+  "symptom": "The workflow does nothing or errors immediately at run.",
+  "cause": "Zero or several nodes have is_start true.",
+  "fix": "Exactly one node must be the start. Use a say_static greeting for phone/chat agents.",
+  "where": "Canvas (Start node connects to the first node)."
+ },
+ {
+  "id": "E-GREETING-SWALLOWED",
+  "patterns": [
+   "greet.*(swallow|ignored|wait)",
+   "first (user )?message.*(lost|swallow)"
+  ],
+  "symptom": "An LLM start node ignores the first caller message or stays silent on pickup.",
+  "cause": "A say_llm start node waits for a user message before speaking.",
+  "fix": "Use a say_static greeting as the start node, then a direct edge to the agent.",
+  "where": "Start node type."
+ },
+ {
+  "id": "E-AGENT-DOES-NOT-HAND-BACK",
+  "patterns": [
+   "(did not|doesn't|does not) hand back",
+   "not.*(route|transfer).*router",
+   "never (leaves|transfers)"
+  ],
+  "symptom": "A specialist keeps answering things outside its job instead of returning to the router.",
+  "cause": "Conditional edges are model tool calls; the prompt never told the agent when to use them.",
+  "fix": "Name the edge clearly (e.g. 'Agent -> Router'), write an explicit condition, and add 'If the caller asks for something that is not your job, trigger the transfer edge back to the Router.' to the agent prompt.",
+  "where": "Agent prompt and edge description."
+ },
+ {
+  "id": "E-AMBIGUOUS-PICK",
+  "patterns": [
+   "which one",
+   "asked.*which.*(appointment|item)",
+   "two (appointments|items)"
+  ],
+  "symptom": "The agent asks 'which one?' when the caller's words clearly identify an item.",
+  "cause": "The prompt offers no matching rule and the tool result has several similar items.",
+  "fix": "Tell the agent how to disambiguate (most recent, soonest upcoming, matching wording) and to ask only when two items still match.",
+  "where": "Agent prompt."
+ },
+ {
+  "id": "E-DIRECT-CYCLE",
+  "patterns": [
+   "aborted_looping_risk",
+   "looping risk",
+   "infinite loop"
+  ],
+  "symptom": "Run ends as aborted_looping_risk.",
+  "cause": "Nodes connected by direct edges form a cycle that needs no caller turn.",
+  "fix": "Route the cycle through a node that waits for the caller, or use a conditional edge with a real condition.",
+  "where": "Edges between the nodes named in the run log."
+ },
+ {
+  "id": "E-RATE-LOCK",
+  "patterns": [
+   "\\b423\\b",
+   "locked out",
+   "too many (attempts|requests)",
+   "\\b429\\b"
+  ],
+  "symptom": "Target API answers 423/429 after repeated tests.",
+  "cause": "Rate limit or lockout on the API side (for example after several failed identity checks).",
+  "fix": "Wait or restart the target service, reduce retries (max_retries on LLM/tool nodes), and avoid re-running failure tests in loops.",
+  "where": "Target system logs."
+ },
+ {
+  "id": "E-MODEL-NOT-FOUND",
+  "patterns": [
+   "model.*(not found|does not exist|unavailable|not (supported|available))",
+   "invalid model"
+  ],
+  "symptom": "LLM node fails with model not found/unauthorized.",
+  "cause": "The model name is not enabled for the workspace/provider key, or the provider/type pair is wrong.",
+  "fix": "Pick the model from the Builder dropdown; keep provider and llms_config.type consistent (openai <-> openai_llm). Company platform keys may expose models you cannot use with your own key.",
+  "where": "Node settings > LLM; Logs."
+ },
+ {
+  "id": "E-EDGE-NOT-TAKEN",
+  "patterns": [
+   "edge.*(not taken|never fires|not fire)",
+   "condition.*(never|not) (met|true)"
+  ],
+  "symptom": "A conditional edge never fires.",
+  "cause": "The model was not told when to use it, the condition text is vague, or required args cannot be filled from the conversation.",
+  "fix": "Write the condition as a complete sentence about what must be true, make required args obtainable (ask the caller for them in the prompt), and test with a direct phrase.",
+  "where": "Logs > LLM tool calls for the turn."
+ },
+ {
+  "id": "E-VAR-NOT-SET",
+  "patterns": [
+   "\\[\\[[a-z_]+\\]\\]",
+   "value still written in double square brackets"
+  ],
+  "symptom": "A prompt shows a literal [[variable]] to the model or caller.",
+  "cause": "The variable has not been set yet (the edge/tool that creates it has not run) or its name is misspelled.",
+  "fix": "Check the producer: edge args_schema property, tool result_runtime_variable_name or mapping. Tell the agent in its prompt that a value still in [[brackets]] means no result yet.",
+  "where": "Run variables; node prompt."
+ },
+ {
+  "id": "E-NODE-FAILED-ROUTE",
+  "patterns": [
+   "node failed",
+   "on_failure",
+   "abort"
+  ],
+  "symptom": "Run aborts entirely when one node fails (or keeps going unexpectedly).",
+  "cause": "on_failure is abort_workflow (ends the run) or route (follows edges and counts errors).",
+  "fix": "Use route plus a conditional/expression edge on <result>_success for graceful fallbacks; use abort_workflow only for must-not-continue steps.",
+  "where": "Node settings > On failure."
+ },
+ {
+  "id": "E-DUPLICATES",
+  "patterns": [
+   "duplicate",
+   "too many workflows",
+   "copies"
+  ],
+  "symptom": "The workspace fills with copies after repeated imports.",
+  "cause": "Every import creates a NEW workflow; imports never overwrite.",
+  "fix": "Delete old copies (card ... > Delete) or edit the existing workflow and use versions instead of re-importing.",
+  "where": "Builder Studio list."
+ },
+ {
+  "id": "E-PUBLISHED",
+  "patterns": [
+   "activate",
+   "live traffic",
+   "published"
+  ],
+  "symptom": "Changes do not apply to live calls.",
+  "cause": "Live traffic runs the ACTIVE version. Edits to another version do not affect it.",
+  "fix": "Create a new version, test it (Run Workflow or Simulation), then Mark as Active.",
+  "where": "Versions panel."
+ }
+]

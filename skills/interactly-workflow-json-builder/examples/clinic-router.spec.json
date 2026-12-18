@@ -1,0 +1,31 @@
+{
+  "name": "Clinic Front Desk (example)",
+  "description": "Greets the caller, routes to Appointments or Billing, hands back to the router, says goodbye.",
+  "channel": "voice",
+  "llm": {"provider": "openai", "model": "gpt-6-luna", "reasoning_effort": "low"},
+  "global_variables": ["api_base_url", "api_key"],
+  "nodes": [
+    {"id": "greet", "type": "say_static", "name": "Greeting", "start": true,
+     "messages": ["Thank you for calling Example Clinic. How can I help you today?"]},
+    {"id": "router", "type": "say_llm", "name": "Router", "wait_for_user_message": true, "max_consecutive_tool_calls": 1,
+     "prompt": "You are the front-desk router for Example Clinic. Listen to what the caller wants.\nIf they want to book, move or cancel a visit, trigger 'Router -> Appointments'.\nIf they ask about a bill or payment, trigger 'Router -> Billing'.\nIf they are finished, trigger 'Router -> Goodbye'.\nIf nothing fits, say a staff member will call them back and ask if they need anything else.\nReply in one or two short spoken sentences."},
+    {"id": "get_appts", "type": "tool_node", "name": "Fetch appointments",
+     "tool": {"name": "get_appointments", "description": "Fetch the caller's upcoming appointments.", "method": "GET",
+              "url": "{{api_base_url}}/patients/[[patient_id]]/appointments", "headers": {"Authorization": "Bearer {{api_key}}"}, "result_var": "appointments_result"}},
+    {"id": "appts", "type": "say_llm", "name": "Appointments agent", "wait_for_user_message": true,
+     "prompt": "You handle appointments for Example Clinic.\nTOOL RESULTS: [[appointments_result]]\nIf the value above is still in double square brackets there is no result yet.\nHelp the caller with their appointments using only the data above. Times are UTC; say them in Eastern time.\nWhen done ask 'Anything else?'. If the caller wants something that is not appointments, trigger 'Appointments -> Router'."},
+    {"id": "billing", "type": "say_llm", "name": "Billing agent", "wait_for_user_message": true,
+     "prompt": "You answer billing questions for Example Clinic. You cannot take payments on the phone. When done ask 'Anything else?'. For anything that is not billing, trigger 'Billing -> Router'."},
+    {"id": "bye", "type": "say_static", "name": "Goodbye", "messages": ["Thank you for calling. Goodbye!"]}
+  ],
+  "edges": [
+    {"from": "greet", "to": "router"},
+    {"from": "router", "to": "get_appts", "name": "Router -> Appointments", "when": "The caller wants to book, move, cancel or ask about an appointment.",
+     "args": {"patient_id": "The caller's patient id, as given or verified earlier"}},
+    {"from": "get_appts", "to": "appts"},
+    {"from": "router", "to": "billing", "name": "Router -> Billing", "when": "The caller asks about a bill, charge or payment."},
+    {"from": "router", "to": "bye", "name": "Router -> Goodbye", "when": "The caller says they are finished."},
+    {"from": "appts", "to": "router", "name": "Appointments -> Router", "when": "The caller asks for something other than appointments."},
+    {"from": "billing", "to": "router", "name": "Billing -> Router", "when": "The caller asks for something other than billing."}
+  ]
+}

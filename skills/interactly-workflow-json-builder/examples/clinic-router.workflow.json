@@ -1,0 +1,756 @@
+{
+ "export_format": "v2",
+ "active_version_number": 0,
+ "exported_at": "2026-01-01T00:00:00",
+ "warnings": [],
+ "redactions": [],
+ "secrets_included": false,
+ "source_workflow_name": "Clinic Front Desk (example)",
+ "versions": [
+  {
+   "version_number": 0,
+   "version_name": "Initial Version",
+   "workflow_config": {
+    "workflow_config": {
+     "logical_id": "workflow_40a74c71-8a3e-53e8-9e6a-25d11ece35cf",
+     "name": "Clinic Front Desk (example)",
+     "description": "Greets the caller, routes to Appointments or Billing, hands back to the router, says goodbye.",
+     "category": "User Created",
+     "workflow_type": "standard",
+     "attachable_llm_config_id": null,
+     "llms_config": {
+      "logical_id": "llm_f086b11f-ce86-5a6a-8303-ac12ce3e9325",
+      "named_llm_config_id": null,
+      "named_llm_config_name": null,
+      "provider": "openai",
+      "streaming": false,
+      "max_retries": 3,
+      "max_parse_retries": 3,
+      "max_tokens": null,
+      "temperature": null,
+      "request_timeout_ms": null,
+      "seed": null,
+      "model_kwargs": {},
+      "api_key": null,
+      "do_not_split_sentences": false,
+      "truncated_max_recent_messages": null,
+      "model": "gpt-6-luna",
+      "type": "openai_llm",
+      "base_url": null,
+      "organization": null,
+      "reasoning_effort": "low"
+     },
+     "main_response_config": null,
+     "backchannel_response_config": null,
+     "default_prompt_prefix": null,
+     "default_prompt_suffix": null,
+     "ignore_content_received_during_llm_tool_call_specification": false,
+     "tools_config": null,
+     "tool_interruption_policy": null,
+     "mcp_servers": null,
+     "global_condition_evaluation_method": "tool_call",
+     "nodes": [],
+     "edges": [],
+     "evaluation_config": null,
+     "guardrail_strikes_config": null,
+     "interface": null,
+     "miscellaneous": {},
+     "access_config": {
+      "access_level": null,
+      "access_list": null
+     }
+    },
+    "node_configs": [
+     {
+      "logical_id": "node_ce700cd3-e82a-5418-b9c6-8f1107fbb3ef",
+      "name": "Greeting",
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "primary_category": "System",
+      "secondary_category": "LLM",
+      "is_start": true,
+      "is_guardrail_node": false,
+      "global_node_config": {
+       "is_global": false,
+       "condition": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       },
+       "global_condition_edge_evaluation_method": "workflow_default",
+       "reverse_conditional_edge": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       }
+      },
+      "self_loop_config": {
+       "enabled": false,
+       "max_retries": null,
+       "expiry_time": null,
+       "time_between_retries": 0
+      },
+      "on_failure": "route",
+      "type": "say_static",
+      "static_messages_config": {
+       "static_messages": [
+        "Thank you for calling Example Clinic. How can I help you today?"
+       ],
+       "static_messages_selection_mode": "random",
+       "word_for_word": true
+      }
+     },
+     {
+      "logical_id": "node_77f3d716-306c-5440-a86d-6611101cd251",
+      "name": "Router",
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "primary_category": "System",
+      "secondary_category": "LLM",
+      "is_start": false,
+      "is_guardrail_node": false,
+      "global_node_config": {
+       "is_global": false,
+       "condition": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       },
+       "global_condition_edge_evaluation_method": "workflow_default",
+       "reverse_conditional_edge": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       }
+      },
+      "self_loop_config": {
+       "enabled": false,
+       "max_retries": null,
+       "expiry_time": null,
+       "time_between_retries": 0
+      },
+      "on_failure": "route",
+      "main_response_config": {
+       "prompt": "You are the front-desk router for Example Clinic. Listen to what the caller wants.\nIf they want to book, move or cancel a visit, trigger 'Router -> Appointments'.\nIf they ask about a bill or payment, trigger 'Router -> Billing'.\nIf they are finished, trigger 'Router -> Goodbye'.\nIf nothing fits, say a staff member will call them back and ask if they need anything else.\nReply in one or two short spoken sentences."
+      },
+      "attachable_llm_config_id": null,
+      "llms_config": {
+       "logical_id": "llm_9664f35f-b24d-54bc-abd7-ba99ffbb4335",
+       "named_llm_config_id": null,
+       "named_llm_config_name": null,
+       "provider": "openai",
+       "streaming": false,
+       "max_retries": 3,
+       "max_parse_retries": 3,
+       "max_tokens": null,
+       "temperature": null,
+       "request_timeout_ms": null,
+       "seed": null,
+       "model_kwargs": {},
+       "api_key": null,
+       "do_not_split_sentences": false,
+       "truncated_max_recent_messages": null,
+       "model": "gpt-6-luna",
+       "type": "openai_llm",
+       "base_url": null,
+       "organization": null,
+       "reasoning_effort": "low"
+      },
+      "tools_config": null,
+      "ignore_global_tools": false,
+      "excluded_global_tools": [],
+      "self_loop": true,
+      "wait_for_user_message": true,
+      "max_consecutive_tool_calls": 1,
+      "default_error_message": "I am sorry, there seems to be an issue. Could you please repeat?",
+      "use_mcp_tools": false,
+      "ignore_default_prompt_prefix": false,
+      "ignore_default_prompt_suffix": false,
+      "ignore_content_received_during_llm_tool_call_specification": false,
+      "tool_interruption_policy": null,
+      "realtime_overrides": {
+       "reasoning_effort": null,
+       "voice": null,
+       "preamble_mode": null,
+       "transcription_keywords": [],
+       "turn_detection": null,
+       "stt_keyterms_variable": null,
+       "hold_for_caller": false,
+       "hold_for_caller_ms": null
+      },
+      "type": "say_llm",
+      "structured_output_schema": null,
+      "backchannel_response_config": {
+       "prompt": null
+      }
+     },
+     {
+      "logical_id": "node_2b6e7ace-5fbf-5fb7-826b-4fd0e34a46d6",
+      "name": "Fetch appointments",
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "primary_category": "System",
+      "secondary_category": "Tool",
+      "is_start": false,
+      "is_guardrail_node": false,
+      "global_node_config": {
+       "is_global": false,
+       "condition": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       },
+       "global_condition_edge_evaluation_method": "workflow_default",
+       "reverse_conditional_edge": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       }
+      },
+      "self_loop_config": {
+       "enabled": false,
+       "max_retries": null,
+       "expiry_time": null,
+       "time_between_retries": 0
+      },
+      "on_failure": "route",
+      "type": "tool_node",
+      "tool_config": {
+       "logical_id": "tool_74bf4d19-42e2-5929-b605-751ad33d675f",
+       "tool_id": null,
+       "name": "get_appointments",
+       "description": "Fetch the caller's upcoming appointments.",
+       "category": null,
+       "side_effect": null,
+       "signature": null,
+       "args_schema": null,
+       "static_messages_config": null,
+       "wait_messages_config": null,
+       "result_runtime_variable_name": "appointments_result",
+       "ignore_content_received_during_llm_tool_call_specification": false,
+       "timeout_seconds": null,
+       "interruption_policy": null,
+       "variable_arguments": [],
+       "result_variable_mappings": [],
+       "expand_result_into_runtime_variables": false,
+       "type": "external_api",
+       "api_endpoint": "{{api_base_url}}/patients/[[patient_id]]/appointments",
+       "api_method": "GET",
+       "api_headers": {
+        "Authorization": "Bearer {{api_key}}"
+       },
+       "api_body": null,
+       "integration_auth": null,
+       "result_as_media": false
+      },
+      "tool_arguments": {},
+      "result_runtime_variable_name": "appointments_result",
+      "preserve_argument_types": false,
+      "realtime_overrides": {
+       "reasoning_effort": null,
+       "voice": null,
+       "preamble_mode": null,
+       "transcription_keywords": [],
+       "turn_detection": null,
+       "stt_keyterms_variable": null,
+       "hold_for_caller": false,
+       "hold_for_caller_ms": null
+      }
+     },
+     {
+      "logical_id": "node_45cc14b9-157b-58ba-8c83-fc757e47a31f",
+      "name": "Appointments agent",
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "primary_category": "System",
+      "secondary_category": "LLM",
+      "is_start": false,
+      "is_guardrail_node": false,
+      "global_node_config": {
+       "is_global": false,
+       "condition": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       },
+       "global_condition_edge_evaluation_method": "workflow_default",
+       "reverse_conditional_edge": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       }
+      },
+      "self_loop_config": {
+       "enabled": false,
+       "max_retries": null,
+       "expiry_time": null,
+       "time_between_retries": 0
+      },
+      "on_failure": "route",
+      "main_response_config": {
+       "prompt": "You handle appointments for Example Clinic.\nTOOL RESULTS: [[appointments_result]]\nIf the value above is still in double square brackets there is no result yet.\nHelp the caller with their appointments using only the data above. Times are UTC; say them in Eastern time.\nWhen done ask 'Anything else?'. If the caller wants something that is not appointments, trigger 'Appointments -> Router'."
+      },
+      "attachable_llm_config_id": null,
+      "llms_config": {
+       "logical_id": "llm_3b5f1237-3889-5c07-9994-99b213ad8e64",
+       "named_llm_config_id": null,
+       "named_llm_config_name": null,
+       "provider": "openai",
+       "streaming": false,
+       "max_retries": 3,
+       "max_parse_retries": 3,
+       "max_tokens": null,
+       "temperature": null,
+       "request_timeout_ms": null,
+       "seed": null,
+       "model_kwargs": {},
+       "api_key": null,
+       "do_not_split_sentences": false,
+       "truncated_max_recent_messages": null,
+       "model": "gpt-6-luna",
+       "type": "openai_llm",
+       "base_url": null,
+       "organization": null,
+       "reasoning_effort": "low"
+      },
+      "tools_config": null,
+      "ignore_global_tools": false,
+      "excluded_global_tools": [],
+      "self_loop": true,
+      "wait_for_user_message": true,
+      "max_consecutive_tool_calls": 1,
+      "default_error_message": "I am sorry, there seems to be an issue. Could you please repeat?",
+      "use_mcp_tools": false,
+      "ignore_default_prompt_prefix": false,
+      "ignore_default_prompt_suffix": false,
+      "ignore_content_received_during_llm_tool_call_specification": false,
+      "tool_interruption_policy": null,
+      "realtime_overrides": {
+       "reasoning_effort": null,
+       "voice": null,
+       "preamble_mode": null,
+       "transcription_keywords": [],
+       "turn_detection": null,
+       "stt_keyterms_variable": null,
+       "hold_for_caller": false,
+       "hold_for_caller_ms": null
+      },
+      "type": "say_llm",
+      "structured_output_schema": null,
+      "backchannel_response_config": {
+       "prompt": null
+      }
+     },
+     {
+      "logical_id": "node_d3d770cb-3e94-5d57-8df9-2ab57299e55c",
+      "name": "Billing agent",
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "primary_category": "System",
+      "secondary_category": "LLM",
+      "is_start": false,
+      "is_guardrail_node": false,
+      "global_node_config": {
+       "is_global": false,
+       "condition": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       },
+       "global_condition_edge_evaluation_method": "workflow_default",
+       "reverse_conditional_edge": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       }
+      },
+      "self_loop_config": {
+       "enabled": false,
+       "max_retries": null,
+       "expiry_time": null,
+       "time_between_retries": 0
+      },
+      "on_failure": "route",
+      "main_response_config": {
+       "prompt": "You answer billing questions for Example Clinic. You cannot take payments on the phone. When done ask 'Anything else?'. For anything that is not billing, trigger 'Billing -> Router'."
+      },
+      "attachable_llm_config_id": null,
+      "llms_config": {
+       "logical_id": "llm_f8c4db9f-fc8d-50cc-89b0-c60d7d3f10a7",
+       "named_llm_config_id": null,
+       "named_llm_config_name": null,
+       "provider": "openai",
+       "streaming": false,
+       "max_retries": 3,
+       "max_parse_retries": 3,
+       "max_tokens": null,
+       "temperature": null,
+       "request_timeout_ms": null,
+       "seed": null,
+       "model_kwargs": {},
+       "api_key": null,
+       "do_not_split_sentences": false,
+       "truncated_max_recent_messages": null,
+       "model": "gpt-6-luna",
+       "type": "openai_llm",
+       "base_url": null,
+       "organization": null,
+       "reasoning_effort": "low"
+      },
+      "tools_config": null,
+      "ignore_global_tools": false,
+      "excluded_global_tools": [],
+      "self_loop": true,
+      "wait_for_user_message": true,
+      "max_consecutive_tool_calls": 1,
+      "default_error_message": "I am sorry, there seems to be an issue. Could you please repeat?",
+      "use_mcp_tools": false,
+      "ignore_default_prompt_prefix": false,
+      "ignore_default_prompt_suffix": false,
+      "ignore_content_received_during_llm_tool_call_specification": false,
+      "tool_interruption_policy": null,
+      "realtime_overrides": {
+       "reasoning_effort": null,
+       "voice": null,
+       "preamble_mode": null,
+       "transcription_keywords": [],
+       "turn_detection": null,
+       "stt_keyterms_variable": null,
+       "hold_for_caller": false,
+       "hold_for_caller_ms": null
+      },
+      "type": "say_llm",
+      "structured_output_schema": null,
+      "backchannel_response_config": {
+       "prompt": null
+      }
+     },
+     {
+      "logical_id": "node_53605487-f9c8-55a2-929f-d17559aab9be",
+      "name": "Goodbye",
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "primary_category": "System",
+      "secondary_category": "LLM",
+      "is_start": false,
+      "is_guardrail_node": false,
+      "global_node_config": {
+       "is_global": false,
+       "condition": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       },
+       "global_condition_edge_evaluation_method": "workflow_default",
+       "reverse_conditional_edge": {
+        "condition_freeform": null,
+        "condition_expression": null,
+        "args_schema": null,
+        "static_messages_config": {
+         "static_messages": [],
+         "static_messages_selection_mode": "random",
+         "word_for_word": true
+        },
+        "dynamic_messages_config": {
+         "dynamic_message_prompt": null
+        }
+       }
+      },
+      "self_loop_config": {
+       "enabled": false,
+       "max_retries": null,
+       "expiry_time": null,
+       "time_between_retries": 0
+      },
+      "on_failure": "route",
+      "type": "say_static",
+      "static_messages_config": {
+       "static_messages": [
+        "Thank you for calling. Goodbye!"
+       ],
+       "static_messages_selection_mode": "random",
+       "word_for_word": true
+      }
+     }
+    ],
+    "edge_configs": [
+     {
+      "logical_id": "edge_68abd3df-a15b-5d78-9fa2-bb8f1d1eb4a8",
+      "name": null,
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_ce700cd3-e82a-5418-b9c6-8f1107fbb3ef",
+      "destination_node_logical_id": "node_77f3d716-306c-5440-a86d-6611101cd251",
+      "type": "direct",
+      "companion_thread_config": null
+     },
+     {
+      "logical_id": "edge_e876c8e0-1eb7-59dc-ba00-7d94d3418118",
+      "name": "Router -> Appointments",
+      "description": "The caller wants to book, move, cancel or ask about an appointment.",
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_77f3d716-306c-5440-a86d-6611101cd251",
+      "destination_node_logical_id": "node_2b6e7ace-5fbf-5fb7-826b-4fd0e34a46d6",
+      "type": "conditional",
+      "condition": {
+       "condition_freeform": "The caller wants to book, move, cancel or ask about an appointment.",
+       "condition_expression": null,
+       "args_schema": {
+        "type": "object",
+        "properties": {
+         "patient_id": {
+          "type": "string",
+          "description": "The caller's patient id, as given or verified earlier"
+         }
+        },
+        "required": [
+         "patient_id"
+        ]
+       },
+       "static_messages_config": {
+        "static_messages": [],
+        "static_messages_selection_mode": "random",
+        "word_for_word": true
+       },
+       "dynamic_messages_config": {
+        "dynamic_message_prompt": null
+       }
+      },
+      "evaluate_while_waiting_config": null
+     },
+     {
+      "logical_id": "edge_70a92ef4-5ea1-58fa-9988-03955f779ec8",
+      "name": null,
+      "description": null,
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_2b6e7ace-5fbf-5fb7-826b-4fd0e34a46d6",
+      "destination_node_logical_id": "node_45cc14b9-157b-58ba-8c83-fc757e47a31f",
+      "type": "direct",
+      "companion_thread_config": null
+     },
+     {
+      "logical_id": "edge_9cfb6948-4863-5805-a0fe-97308cd4b4bc",
+      "name": "Router -> Billing",
+      "description": "The caller asks about a bill, charge or payment.",
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_77f3d716-306c-5440-a86d-6611101cd251",
+      "destination_node_logical_id": "node_d3d770cb-3e94-5d57-8df9-2ab57299e55c",
+      "type": "conditional",
+      "condition": {
+       "condition_freeform": "The caller asks about a bill, charge or payment.",
+       "condition_expression": null,
+       "args_schema": null,
+       "static_messages_config": {
+        "static_messages": [],
+        "static_messages_selection_mode": "random",
+        "word_for_word": true
+       },
+       "dynamic_messages_config": {
+        "dynamic_message_prompt": null
+       }
+      },
+      "evaluate_while_waiting_config": null
+     },
+     {
+      "logical_id": "edge_5d8d2460-1366-5742-92ed-56aab866cc6c",
+      "name": "Router -> Goodbye",
+      "description": "The caller says they are finished.",
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_77f3d716-306c-5440-a86d-6611101cd251",
+      "destination_node_logical_id": "node_53605487-f9c8-55a2-929f-d17559aab9be",
+      "type": "conditional",
+      "condition": {
+       "condition_freeform": "The caller says they are finished.",
+       "condition_expression": null,
+       "args_schema": null,
+       "static_messages_config": {
+        "static_messages": [],
+        "static_messages_selection_mode": "random",
+        "word_for_word": true
+       },
+       "dynamic_messages_config": {
+        "dynamic_message_prompt": null
+       }
+      },
+      "evaluate_while_waiting_config": null
+     },
+     {
+      "logical_id": "edge_25b6beb8-905a-5a4a-bc00-131fb0b9ee5b",
+      "name": "Appointments -> Router",
+      "description": "The caller asks for something other than appointments.",
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_45cc14b9-157b-58ba-8c83-fc757e47a31f",
+      "destination_node_logical_id": "node_77f3d716-306c-5440-a86d-6611101cd251",
+      "type": "conditional",
+      "condition": {
+       "condition_freeform": "The caller asks for something other than appointments.",
+       "condition_expression": null,
+       "args_schema": null,
+       "static_messages_config": {
+        "static_messages": [],
+        "static_messages_selection_mode": "random",
+        "word_for_word": true
+       },
+       "dynamic_messages_config": {
+        "dynamic_message_prompt": null
+       }
+      },
+      "evaluate_while_waiting_config": null
+     },
+     {
+      "logical_id": "edge_8c1a1234-de8a-5a00-a90b-21ccfa1991a1",
+      "name": "Billing -> Router",
+      "description": "The caller asks for something other than billing.",
+      "workflow_id": null,
+      "version_number": 0,
+      "disabled": false,
+      "miscellaneous": {},
+      "source_node_logical_id": "node_d3d770cb-3e94-5d57-8df9-2ab57299e55c",
+      "destination_node_logical_id": "node_77f3d716-306c-5440-a86d-6611101cd251",
+      "type": "conditional",
+      "condition": {
+       "condition_freeform": "The caller asks for something other than billing.",
+       "condition_expression": null,
+       "args_schema": null,
+       "static_messages_config": {
+        "static_messages": [],
+        "static_messages_selection_mode": "random",
+        "word_for_word": true
+       },
+       "dynamic_messages_config": {
+        "dynamic_message_prompt": null
+       }
+      },
+      "evaluate_while_waiting_config": null
+     }
+    ],
+    "dynamic_variables": {},
+    "runtime_variables": {}
+   }
+  }
+ ]
+}
